@@ -20,6 +20,9 @@ void Pion::calcMutariValide(const Tabla& tabla) {
 			if (tabla.getInfoPiesa(y - 1, x) == 0) {
 				mutari_valide[numar_mutari_valide++] = (y - 1) * 10 + x;
 			}
+			if (x > 0 && tabla.getInfoPiesa(y - 1, x - 1) == 2) {
+				mutari_valide[numar_mutari_valide++] = (y - 1) * 10 + (x - 1);
+			}
 			if (x < 7 && tabla.getInfoPiesa(y - 1, x + 1) == 2) {
 				mutari_valide[numar_mutari_valide++] = (y - 1) * 10 + (x + 1);
 			}
