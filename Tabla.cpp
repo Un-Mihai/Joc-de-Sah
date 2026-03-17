@@ -59,6 +59,11 @@ Tabla::Tabla() {
 	joc_finalizat = false;
 	albul_la_rand = true;
 
+	rocada_mare_alb = true;
+	rocada_mare_negru = true;
+	rocada_mica_alb = true;
+	rocada_mica_negru = true;
+
 	//afisareTabla();
 	//citesteMutari();
 	
@@ -145,6 +150,13 @@ void Tabla::verificaMutare(int x_piesa, int y_piesa, int x_dest, int y_dest) {
 		return;
 	}
 
+	if (dynamic_cast<Rege*>(piesa_selectata) != nullptr) {
+		if (isRocadaPosibila(x_dest, y_dest, piesa_selectata->getCuloare())) {
+			realizeazaRocada(piesa_selectata, x_dest, y_dest);
+			return;
+		}
+	}
+
 	if (!piesa_selectata->verificareMutare(x_dest, y_dest, *this)) {
 		afisareEroare("Mutarea este imposibila pentru piesa selectata!");
 		return;
@@ -163,6 +175,28 @@ void Tabla::mutaPiesa(Piesa* piesa_selectata, Piesa* piesa_atacata) {
 	int x_dest = piesa_atacata->getX();
 	int y_dest = piesa_atacata->getY();
 
+	if (piesa_selectata->getCuloare() == Culoare::ALB && (rocada_mare_alb || rocada_mica_alb)) {
+		if (dynamic_cast<Tura*>(piesa_selectata) != nullptr) {
+			if (piesa_selectata->getX() == 0 && piesa_selectata->getY() == 7) {
+				rocada_mare_alb = false;
+			}else if (piesa_selectata->getX() == 7 && piesa_selectata->getY() == 7) {
+				rocada_mica_alb = false;
+			}
+		}
+	}
+
+	if (piesa_selectata->getCuloare() == Culoare::NEGRU && (rocada_mare_negru || rocada_mica_negru)) {
+		if (dynamic_cast<Tura*>(piesa_selectata) != nullptr) {
+			if (piesa_selectata->getX() == 0 && piesa_selectata->getY() == 0) {
+				rocada_mare_negru = false;
+			}
+			else if (piesa_selectata->getX() == 7 && piesa_selectata->getY() == 0) {
+				rocada_mica_negru = false;
+			}
+		}
+	}
+
+
 	delete piesa_atacata;
 
 	piese[y_dest][x_dest] = piesa_selectata;
@@ -172,9 +206,13 @@ void Tabla::mutaPiesa(Piesa* piesa_selectata, Piesa* piesa_atacata) {
 	if (dynamic_cast<Rege*>(piesa_selectata) != nullptr) {
 		if (piesa_selectata->getCuloare() == Culoare::ALB) {
 			coordonate_rege_alb = y_dest * 10 + x_dest;
+			rocada_mare_alb = false;
+			rocada_mica_alb = false;
 		}
 		else {
 			coordonate_rege_negru = y_dest * 10 + x_dest;
+			rocada_mare_negru = false;
+			rocada_mica_negru = false;
 		}
 	}
 
@@ -277,6 +315,8 @@ bool Tabla::isCasutaInSahDePion(int x, int y, Culoare culoare) {
 	if (info_diag_dreapta == info_inamic && dynamic_cast<Pion*>(piese[y + pas_y][x + 1]) != nullptr || dynamic_cast<Rege*>(piese[y + pas_y][x + 1]) != nullptr) {
 		return true;
 	}
+
+	return false;
 }
 
 bool Tabla::isCasutaInSahDeCal(int x, int y, Culoare culoare) {
@@ -420,8 +460,96 @@ int Tabla::getTipPiesa(int y, int x) const{
 			return 26;
 		}
 	}
+	return 0;
 }
 
 bool Tabla::isJocFinalizat() {
 	return joc_finalizat;
+}
+
+void Tabla::realizeazaRocada(Piesa* rege, int x_dest, int y_dest) {
+	if (rege->getCuloare() == Culoare::ALB) {
+		if (x_dest == 2) {
+			Piesa* tura = piese[7][0];
+			mutaPiesa(rege, piese[7][2]);
+			mutaPiesa(tura, piese[7][3]);
+		}
+		else {
+			Piesa* tura = piese[7][7];
+			mutaPiesa(rege, piese[7][6]);
+			mutaPiesa(tura, piese[7][5]);
+		}
+		rocada_mare_alb = false;
+		rocada_mica_alb = false;
+		return;
+	}
+
+	if (x_dest == 2) {
+		Piesa* tura = piese[0][0];
+		mutaPiesa(rege, piese[0][2]);
+		mutaPiesa(tura, piese[0][3]);
+	}
+	else {
+		Piesa* tura = piese[0][7];
+		mutaPiesa(rege, piese[0][6]);
+		mutaPiesa(tura, piese[0][5]);
+	}
+	rocada_mare_negru = false;
+	rocada_mica_negru = false;
+}
+
+bool Tabla::isRocadaPosibila(int x_dest, int y_dest, Culoare culoare) {
+	if (culoare == Culoare::ALB) {
+		if (rocada_mare_alb && x_dest == 2 && y_dest == 7) {
+			if (getInfoPiesa(7, 1) + getInfoPiesa(7, 2) + getInfoPiesa(7, 3) != 0) {
+				return false;
+			}
+			if (isCasutaInSah(1, 7, culoare) || isCasutaInSah(2, 7, culoare) || isCasutaInSah(3, 7, culoare)) {
+				return false;
+			}
+			if (dynamic_cast<Tura*>(piese[7][0]) == nullptr) {
+				return false;
+			}
+			return true;
+		}
+		if (rocada_mica_alb && x_dest == 6 && y_dest == 7) {
+			if (getInfoPiesa(7, 5) + getInfoPiesa(7, 6) != 0) {
+				return false;
+			}
+			if (isCasutaInSah(5, 7, culoare) || isCasutaInSah(6, 7, culoare)) {
+				return false;
+			}
+			if (dynamic_cast<Tura*>(piese[7][7]) == nullptr) {
+				return false;
+			}
+			return true;
+		}
+		return false;
+	}
+
+	if (rocada_mare_negru && x_dest == 2 && y_dest == 0) {
+		if (getInfoPiesa(0, 1) + getInfoPiesa(0, 2) + getInfoPiesa(0, 3) != 0) {
+			return false;
+		}
+		if (isCasutaInSah(1, 0, culoare) || isCasutaInSah(2, 0, culoare) || isCasutaInSah(3, 0, culoare)) {
+			return false;
+		}
+		if (dynamic_cast<Tura*>(piese[0][0]) == nullptr) {
+			return false;
+		}
+		return true;
+	}
+	if (rocada_mica_negru && x_dest == 6 && y_dest == 0) {
+		if (getInfoPiesa(0, 5) + getInfoPiesa(0, 6) != 0) {
+			return false;
+		}
+		if (isCasutaInSah(5, 0, culoare) || isCasutaInSah(6, 0, culoare)) {
+			return false;
+		}
+		if (dynamic_cast<Tura*>(piese[0][7]) == nullptr) {
+			return false;
+		}
+		return true;
+	}
+	return false;
 }

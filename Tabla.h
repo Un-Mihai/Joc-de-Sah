@@ -12,6 +12,12 @@ private:
 	bool albul_la_rand;
 	int coordonate_rege_alb;
 	int coordonate_rege_negru;
+
+	bool rocada_mica_alb;
+	bool rocada_mare_alb;
+	bool rocada_mica_negru;
+	bool rocada_mare_negru;
+
 public:
 	Tabla();
 	~Tabla() = default;
@@ -26,6 +32,7 @@ private:
 	void citesteMutari();
 	void resetareConsola();
 	void mutaPiesa(Piesa*, Piesa*);
+	void realizeazaRocada(Piesa*, int, int);
 	bool isCasutaInSah(int, int, Culoare);
 	bool isCasutaInSahDePion(int, int, Culoare);
 	bool isCasutaInSahDeCal(int, int, Culoare);
@@ -34,6 +41,8 @@ private:
 	bool isRegeInSah(Culoare);
 	bool isLinieInSah(int, int, int, int, Culoare);
 	bool existaMutariPosibile(Culoare);
+	bool isRocadaPosibila(int, int, Culoare);
+
 };
 
 #endif
