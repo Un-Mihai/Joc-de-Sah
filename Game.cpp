@@ -72,7 +72,7 @@ void Game::deseneazaTabla() {
 	for (int i = 0; i < 8; i++) {
 		for (int j = 0; j < 8; j++) {
 			if (i * 10 + j == patrat_selectat) {
-				DrawRectangle(j * 100, i * 100 + 20, 100, 100, Color(213, 165, 154, 255));
+				DrawRectangle(j * 100, i * 100 + 20, 100, 100, (Color){213, 165, 154, 255});
 			}
 			else {
 				DrawRectangle(j * 100, i * 100 + 20, 100, 100, (((i + j) % 2) ? BLACK : WHITE));
